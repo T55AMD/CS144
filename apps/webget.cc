@@ -9,8 +9,26 @@ using namespace std;
 
 void get_URL( const string& host, const string& path )
 {
-  cerr << "Function called: get_URL(" << host << ", " << path << ")\n";
-  cerr << "Warning: get_URL() has not been implemented yet.\n";
+  // cerr << "Function called: get_URL(" << host << ", " << path << ")\n";
+  // cerr << "Warning: get_URL() has not been implemented yet.\n";
+  Address addr( host, "http" );
+  TCPSocket tcpsock;
+  tcpsock.connect( addr );
+  string GET( "GET " + path + " HTTP/1.1\r\n" );
+  string HOST( "Host: " + host + "\r\n" );
+  string CONNECT( "Connection: close\r\n" );
+  string REQUEST(GET + HOST + CONNECT+"\r\n\r\n");
+  tcpsock.write( REQUEST);
+  //cerr<<REQUEST<<endl;
+  string str;
+  string ans = "";
+  do {
+    tcpsock.read( str );
+  //  cerr<<str<<endl;
+    ans = ans + str;
+  } while ( str != "" );
+  cout << ans;
+  cerr<<str<<endl;
 }
 
 int main( int argc, char* argv[] )

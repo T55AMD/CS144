@@ -3,10 +3,11 @@
 #include <cstdint>
 #include <string>
 #include <string_view>
-
+#include <queue>
 class Reader;
 class Writer;
-
+using std::queue;
+using std::vector;
 class ByteStream
 {
 public:
@@ -23,8 +24,10 @@ public:
 
 protected:
   // Please add any additional state to the ByteStream here, and not to the Writer and Reader interfaces.
-  uint64_t capacity_;
+  uint64_t capacity_,pushed_bytes_{},poped_bytes_{};
   bool error_ {};
+  bool closed_{};//先使用queue，不排除后续修改
+  queue <char> buffer;
 };
 
 class Writer : public ByteStream
