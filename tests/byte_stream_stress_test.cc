@@ -5,9 +5,10 @@
 
 using namespace std;
 
-void stress_test( const size_t input_len,    // NOLINT(bugprone-easily-swappable-parameters)
-                  const size_t capacity,     // NOLINT(bugprone-easily-swappable-parameters)
-                  const size_t random_seed ) // NOLINT(bugprone-easily-swappable-parameters)
+void
+stress_test( const size_t input_len,    // NOLINT(bugprone-easily-swappable-parameters)
+             const size_t capacity,     // NOLINT(bugprone-easily-swappable-parameters)
+             const size_t random_seed ) // NOLINT(bugprone-easily-swappable-parameters)
 {
   default_random_engine rd { random_seed };
 
@@ -73,16 +74,16 @@ void stress_test( const size_t input_len,    // NOLINT(bugprone-easily-swappable
   bs.execute( IsFinished { true } );
 }
 
-void program_body()
-{
+void
+program_body() {
   stress_test( 19, 3, 10110 );
   stress_test( 18, 17, 12345 );
   stress_test( 1111, 17, 98765 );
   stress_test( 4097, 4096, 11101 );
 }
 
-int main()
-{
+int
+main() {
   try {
     program_body();
   } catch ( const exception& e ) {

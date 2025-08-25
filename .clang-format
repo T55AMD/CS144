@@ -1,23 +1,27 @@
 ---
 Language: Cpp
 BasedOnStyle: Mozilla
-ColumnLimit: 116
+ColumnLimit: 80
 SpacesInParentheses: true
 AlwaysBreakAfterReturnType: None
-AlwaysBreakAfterDefinitionReturnType: None
+AlwaysBreakAfterDefinitionReturnType: TopLevel
 SpaceBeforeCpp11BracedList: true
 BreakBeforeBinaryOperators: All
 Cpp11BracedListStyle: true
 AllowShortBlocksOnASingleLine: Always
-BreakBeforeBraces: Custom
+BreakBeforeBraces: Attach
 BraceWrapping:
-  AfterClass: true
+  AfterClass: false
   AfterControlStatement: Never
-  AfterFunction: true
-  AfterStruct: true
-  AfterEnum: true
+  AfterFunction: false
+  AfterStruct: false
+  AfterEnum: false
   SplitEmptyFunction: false
   SplitEmptyRecord: false
   SplitEmptyNamespace: false
 PackConstructorInitializers: NextLine
-...
+PenaltyBreakBeforeFirstCallParameter: 0
+PenaltyReturnTypeOnItsOwnLine: 0
+BinPackParameters: false
+AllowAllParametersOfDeclarationOnNextLine: false
+AlignAfterOpenBracket: AlwaysBreak
