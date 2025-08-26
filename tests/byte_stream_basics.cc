@@ -5,16 +5,16 @@
 
 using namespace std;
 
-void all_zeroes( ByteStreamTestHarness& test )
-{
+void
+all_zeroes( ByteStreamTestHarness& test ) {
   test.execute( BytesBuffered { 0 } );
   test.execute( AvailableCapacity { 15 } );
   test.execute( BytesPushed { 0 } );
   test.execute( BytesPopped { 0 } );
 }
 
-int main()
-{
+int
+main() {
   try {
     {
       ByteStreamTestHarness test { "construction", 15 };

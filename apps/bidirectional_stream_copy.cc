@@ -8,8 +8,8 @@
 
 using namespace std;
 
-void bidirectional_stream_copy( Socket& socket, string_view peer_name )
-{
+void
+bidirectional_stream_copy( Socket& socket, string_view peer_name ) {
   constexpr size_t buffer_size = 1048576;
 
   EventLoop eventloop {};
@@ -39,7 +39,8 @@ void bidirectional_stream_copy( Socket& socket, string_view peer_name )
       }
     },
     [&] {
-      return !outbound.has_error() and !inbound.has_error() and ( outbound.writer().available_capacity() > 0 )
+      return !outbound.has_error() and !inbound.has_error()
+             and ( outbound.writer().available_capacity() > 0 )
              and !outbound.writer().is_closed();
     },
     [&] { outbound.writer().close(); },
@@ -65,7 +66,8 @@ void bidirectional_stream_copy( Socket& socket, string_view peer_name )
       }
     },
     [&] {
-      return outbound.reader().bytes_buffered() or ( outbound.reader().is_finished() and not outbound_shutdown );
+      return outbound.reader().bytes_buffered()
+             or ( outbound.reader().is_finished() and not outbound_shutdown );
     },
     [&] { outbound.writer().close(); },
     [&] {
@@ -89,7 +91,8 @@ void bidirectional_stream_copy( Socket& socket, string_view peer_name )
       }
     },
     [&] {
-      return !inbound.has_error() and !outbound.has_error() and ( inbound.writer().available_capacity() > 0 )
+      return !inbound.has_error() and !outbound.has_error()
+             and ( inbound.writer().available_capacity() > 0 )
              and !inbound.writer().is_closed();
     },
     [&] { inbound.writer().close(); },
@@ -116,7 +119,8 @@ void bidirectional_stream_copy( Socket& socket, string_view peer_name )
       }
     },
     [&] {
-      return inbound.reader().bytes_buffered() or ( inbound.reader().is_finished() and not inbound_shutdown );
+      return inbound.reader().bytes_buffered()
+             or ( inbound.reader().is_finished() and not inbound_shutdown );
     },
     [&] { inbound.writer().close(); },
     [&] {

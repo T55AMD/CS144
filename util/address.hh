@@ -8,13 +8,12 @@
 #include <utility>
 
 //! Wrapper around [IPv4 addresses](@ref man7::ip) and DNS operations.
-class Address
-{
+class Address {
 public:
   //! \brief Wrapper around [sockaddr_storage](@ref man7::socket).
-  //! \details A `sockaddr_storage` is enough space to store any socket address (IPv4 or IPv6).
-  class Raw
-  {
+  //! \details A `sockaddr_storage` is enough space to store any socket address
+  //! (IPv4 or IPv6).
+  class Raw {
   public:
     sockaddr_storage storage {}; //!< The wrapped struct itself.
     // NOLINTBEGIN (*-explicit-*)
@@ -25,10 +24,14 @@ public:
 
 private:
   socklen_t _size; //!< Size of the wrapped address.
-  Raw _address {}; //!< A wrapped [sockaddr_storage](@ref man7::socket) containing the address.
+  Raw _address {}; //!< A wrapped [sockaddr_storage](@ref man7::socket)
+                   //!< containing the address.
 
   //! Constructor from ip/host, service/port, and hints to the resolver.
-  Address( const std::string& node, const std::string& service, const addrinfo& hints );
+  Address(
+    const std::string& node,
+    const std::string& service,
+    const addrinfo& hints );
 
 public:
   //! Construct by resolving a hostname and servicename.
@@ -42,7 +45,9 @@ public:
 
   //! Equality comparison.
   bool operator==( const Address& other ) const;
-  bool operator!=( const Address& other ) const { return not operator==( other ); }
+  bool operator!=( const Address& other ) const {
+    return not operator==( other );
+  }
 
   //! \name Conversions
   //!@{
@@ -53,7 +58,8 @@ public:
   std::string ip() const { return ip_port().first; }
   //! Numeric port (host byte order).
   uint16_t port() const { return ip_port().second; }
-  //! Numeric IP address as an integer (i.e., in [host byte order](\ref man3::byteorder)).
+  //! Numeric IP address as an integer (i.e., in [host byte order](\ref
+  //! man3::byteorder)).
   uint32_t ipv4_numeric() const;
   //! Create an Address from a 32-bit raw numeric IP address
   static Address from_ipv4_numeric( uint32_t ip_address );
@@ -67,7 +73,9 @@ public:
   //! Size of the underlying address storage.
   socklen_t size() const { return _size; }
   //! Const pointer to the underlying socket address storage.
-  const sockaddr* raw() const { return static_cast<const sockaddr*>( _address ); }
+  const sockaddr* raw() const {
+    return static_cast<const sockaddr*>( _address );
+  }
   //! Safely convert to underlying sockaddr type
   template<typename sockaddr_type>
   const sockaddr_type* as() const;

@@ -2,8 +2,8 @@
 
 using namespace std;
 
-int main()
-{
+int
+main() {
   try {
     auto run_only = test_only();
     if ( run_only ) {

@@ -7,8 +7,8 @@
 
 using namespace std;
 
-int main()
-{
+int
+main() {
   try {
     auto rd = get_random_engine();
     const size_t NREPS = 1000;

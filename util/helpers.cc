@@ -4,8 +4,8 @@
 
 using namespace std;
 
-string pretty_print( string_view str, size_t max_length )
-{
+string
+pretty_print( string_view str, size_t max_length ) {
   ostringstream ss;
   bool truncated = false;
   for ( const uint8_t ch : str ) {
@@ -17,7 +17,8 @@ string pretty_print( string_view str, size_t max_length )
     if ( isprint( ch ) and ch != '"' ) {
       ss << ch;
     } else {
-      ss << "\\x" << fixed << setw( 2 ) << setfill( '0' ) << hex << static_cast<size_t>( ch );
+      ss << "\\x" << fixed << setw( 2 ) << setfill( '0' ) << hex
+         << static_cast<size_t>( ch );
     }
   }
   string ret = ss.str();

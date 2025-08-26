@@ -57,14 +57,14 @@ private:
   ByteStream output_;
   std::map<uint64_t, std::string> reassembler;
   uint64_t write_head_, write_tail_;
-  
+
   MapIterator merge( MapIterator it1, MapIterator it2 );
   void merge_pre(
     uint64_t first_index,
     const std::string& data,
     MapIterator& prev,
     MapIterator& curr );
-    
-  std::tuple<bool, uint64_t, std::string> 
-  apply_capacity_constraints(uint64_t first_index, const std::string& data);
+
+  std::tuple<bool, uint64_t, std::string>
+  apply_capacity_constraints( uint64_t first_index, const std::string& data );
 };

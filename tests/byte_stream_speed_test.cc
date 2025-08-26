@@ -11,12 +11,14 @@
 using namespace std;
 using namespace std::chrono;
 
-double speed_test( fstream& debug_output,
-                   const size_t input_len,   // NOLINT(bugprone-easily-swappable-parameters)
-                   const size_t capacity,    // NOLINT(bugprone-easily-swappable-parameters)
-                   const size_t random_seed, // NOLINT(bugprone-easily-swappable-parameters)
-                   const size_t write_size,  // NOLINT(bugprone-easily-swappable-parameters)
-                   const size_t read_size )  // NOLINT(bugprone-easily-swappable-parameters)
+double
+speed_test(
+  fstream& debug_output,
+  const size_t input_len,   // NOLINT(bugprone-easily-swappable-parameters)
+  const size_t capacity,    // NOLINT(bugprone-easily-swappable-parameters)
+  const size_t random_seed, // NOLINT(bugprone-easily-swappable-parameters)
+  const size_t write_size,  // NOLINT(bugprone-easily-swappable-parameters)
+  const size_t read_size )  // NOLINT(bugprone-easily-swappable-parameters)
 {
   // Generate the data to be written
   const string data = [&random_seed, &input_len] {
@@ -55,7 +57,8 @@ double speed_test( fstream& debug_output,
     if ( bs.reader().bytes_buffered() ) {
       auto peeked = bs.reader().peek().substr( 0, read_size );
       if ( peeked.empty() ) {
-        throw runtime_error( "ByteStream::reader().peek() returned empty view" );
+        throw runtime_error(
+          "ByteStream::reader().peek() returned empty view" );
       }
       output_data += peeked;
       bs.reader().pop( peeked.size() );
@@ -68,28 +71,34 @@ double speed_test( fstream& debug_output,
     throw runtime_error( "Mismatch between data written and read" );
   }
 
-  auto test_duration = duration_cast<duration<double>>( stop_time - start_time );
-  auto bytes_per_second = static_cast<double>( input_len ) / test_duration.count();
+  auto test_duration
+    = duration_cast<duration<double>>( stop_time - start_time );
+  auto bytes_per_second
+    = static_cast<double>( input_len ) / test_duration.count();
   auto bits_per_second = 8 * bytes_per_second;
   auto gigabits_per_second = bits_per_second / 1e9;
 
-  cout << "ByteStream with capacity=" << capacity << ", write_size=" << write_size << ", read_size=" << read_size
-       << " reached " << fixed << setprecision( 2 ) << gigabits_per_second << " Gbit/s.\n";
+  cout << "ByteStream with capacity=" << capacity
+       << ", write_size=" << write_size << ", read_size=" << read_size
+       << " reached " << fixed << setprecision( 2 ) << gigabits_per_second
+       << " Gbit/s.\n";
 
   auto read_s = to_string( read_size );
   string fill( 5 - read_s.size(), ' ' );
-  debug_output << "        ByteStream throughput (pop length " << read_s << "):" << fill << fixed
-               << setprecision( 2 ) << setw( 5 ) << gigabits_per_second << " Gbit/s\n";
+  debug_output << "        ByteStream throughput (pop length " << read_s
+               << "):" << fill << fixed << setprecision( 2 ) << setw( 5 )
+               << gigabits_per_second << " Gbit/s\n";
 
   if ( gigabits_per_second < 0.1 ) {
-    throw runtime_error( "ByteStream did not meet minimum speed of 0.1 Gbit/s" );
+    throw runtime_error(
+      "ByteStream did not meet minimum speed of 0.1 Gbit/s" );
   }
 
   return gigabits_per_second;
 }
 
-void program_body()
-{
+void
+program_body() {
   fstream debug_output;
   debug_output.open( "/dev/tty" );
 
@@ -98,8 +107,8 @@ void program_body()
   speed_test( debug_output, 1e7, 32768, 789, 1500, 32 );
 }
 
-int main()
-{
+int
+main() {
   try {
     program_body();
   } catch ( const exception& e ) {

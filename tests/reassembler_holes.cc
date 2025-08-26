@@ -6,8 +6,8 @@
 
 using namespace std;
 
-int main()
-{
+int
+main() {
   try {
     {
       ReassemblerTestHarness test { "holes 1", 65000 };

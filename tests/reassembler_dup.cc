@@ -7,8 +7,8 @@
 
 using namespace std;
 
-int main()
-{
+int
+main() {
   try {
     auto rd = get_random_engine();
 
@@ -64,7 +64,8 @@ int main()
         auto start = data.begin();
         advance( start, start_i );
 
-        const size_t end_i = uniform_int_distribution<size_t> { start_i, 8 }( rd );
+        const size_t end_i
+          = uniform_int_distribution<size_t> { start_i, 8 }( rd );
         auto end = data.begin();
         advance( end, end_i );
 

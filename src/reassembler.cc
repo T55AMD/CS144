@@ -4,14 +4,14 @@
 #include <iostream>
 
 // 添加调试开关宏
-#define REASSEMBLER_DEBUG 0  // 设置为 0 可关闭所有调试输出
+#define REASSEMBLER_DEBUG 0 // 设置为 0 可关闭所有调试输出
 
 #if REASSEMBLER_DEBUG
-#define DEBUG_LOG(x) std::cerr << x
-#define DEBUG_LOGLN(x) std::cerr << x << "\n"
+#define DEBUG_LOG( x ) std::cerr << x
+#define DEBUG_LOGLN( x ) std::cerr << x << "\n"
 #else
-#define DEBUG_LOG(x) 
-#define DEBUG_LOGLN(x)
+#define DEBUG_LOG( x )
+#define DEBUG_LOGLN( x )
 #endif
 
 using namespace std;
@@ -19,44 +19,48 @@ Reassembler::MapIterator
 Reassembler::merge( MapIterator it1, MapIterator it2 ) {
 
   auto print_data = []( const std::string& s ) {
-    DEBUG_LOG("'");
+    DEBUG_LOG( "'" );
     for ( size_t i = 0; i < s.size(); ++i ) {
       unsigned char c = s[i];
       if ( c >= 32 && c <= 126 ) {
-        DEBUG_LOG(c);
+        DEBUG_LOG( c );
       } else {
-        DEBUG_LOG("\\x" << std::hex << std::setfill( '0' ) << std::setw( 2 )
-                  << (int)c << std::dec);
+        DEBUG_LOG(
+          "\\x" << std::hex << std::setfill( '0' ) << std::setw( 2 ) << (int)c
+                << std::dec );
       }
     }
-    DEBUG_LOG("' (len=" << s.size() << ")");
+    DEBUG_LOG( "' (len=" << s.size() << ")" );
   };
 
-  DEBUG_LOGLN("=== MERGE START ===");
+  DEBUG_LOGLN( "=== MERGE START ===" );
 
   if ( it1 == this->reassembler.end() || it2 == this->reassembler.end() ) {
-    DEBUG_LOGLN("MERGE: One iterator is end(), aborting");
+    DEBUG_LOGLN( "MERGE: One iterator is end(), aborting" );
     return this->reassembler.end();
   }
 
-  DEBUG_LOG("MERGE: it1=[" << it1->first << ", "
-            << ( it1->first + it1->second.size() - 1 ) << "] data=");
+  DEBUG_LOG(
+    "MERGE: it1=[" << it1->first << ", "
+                   << ( it1->first + it1->second.size() - 1 ) << "] data=" );
   print_data( it1->second );
-  DEBUG_LOGLN("");
+  DEBUG_LOGLN( "" );
 
-  DEBUG_LOG("MERGE: it2=[" << it2->first << ", "
-            << ( it2->first + it2->second.size() - 1 ) << "] data=");
+  DEBUG_LOG(
+    "MERGE: it2=[" << it2->first << ", "
+                   << ( it2->first + it2->second.size() - 1 ) << "] data=" );
   print_data( it2->second );
-  DEBUG_LOGLN("");
+  DEBUG_LOGLN( "" );
 
   // 确保 it1 在 it2 前面
   if ( it1->first > it2->first ) {
-    DEBUG_LOGLN("MERGE: Swapping it1 and it2");
+    DEBUG_LOGLN( "MERGE: Swapping it1 and it2" );
     std::swap( it1, it2 );
-    DEBUG_LOG("MERGE: After swap - it1=[" << it1->first << ", "
-              << ( it1->first + it1->second.size() - 1 ) << "] it2=["
-              << it2->first << ", " << ( it2->first + it2->second.size() - 1 )
-              << "]");
+    DEBUG_LOG(
+      "MERGE: After swap - it1=["
+      << it1->first << ", " << ( it1->first + it1->second.size() - 1 )
+      << "] it2=[" << it2->first << ", "
+      << ( it2->first + it2->second.size() - 1 ) << "]" );
   }
 
   uint64_t start1 = it1->first;
@@ -64,69 +68,79 @@ Reassembler::merge( MapIterator it1, MapIterator it2 ) {
   uint64_t start2 = it2->first;
   uint64_t end2 = start2 + it2->second.size() - 1;
 
-  DEBUG_LOG("MERGE: Calculated ranges - [" << start1 << "-" << end1
-            << "] and [" << start2 << "-" << end2 << "]");
+  DEBUG_LOG(
+    "MERGE: Calculated ranges - [" << start1 << "-" << end1 << "] and ["
+                                   << start2 << "-" << end2 << "]" );
   // 检查是否可以合并
   if ( end1 + 1 < start2 ) {
-    DEBUG_LOGLN("MERGE: Cannot merge - gap between segments (end1+1="
-              << ( end1 + 1 ) << " < start2=" << start2 << ")");
+    DEBUG_LOGLN(
+      "MERGE: Cannot merge - gap between segments (end1+1="
+      << ( end1 + 1 ) << " < start2=" << start2 << ")" );
     return this->reassembler.end();
   }
 
-  DEBUG_LOGLN("MERGE: Segments can be merged");
+  DEBUG_LOGLN( "MERGE: Segments can be merged" );
 
   // 使用 move 避免拷贝
   std::string merged_data = std::move( it1->second );
-  DEBUG_LOG("MERGE: Started with data='" << merged_data << "'");
+  DEBUG_LOG( "MERGE: Started with data='" << merged_data << "'" );
 
   if ( start2 <= end1 ) {
-    DEBUG_LOGLN("MERGE: Overlap detected (start2=" << start2
-              << " <= end1=" << end1 << ")");
+    DEBUG_LOGLN(
+      "MERGE: Overlap detected (start2=" << start2 << " <= end1=" << end1
+                                         << ")" );
     // 有重叠
     if ( end2 > end1 ) {
       uint64_t new_data_start = end1 + 1;
       uint64_t substr_pos = new_data_start - start2;
-      DEBUG_LOG("MERGE: Need to append from position " << substr_pos
-                << " of it2->second");
-      DEBUG_LOG("MERGE: it2->second='" << it2->second
-                << "', substr_pos=" << substr_pos);
+      DEBUG_LOG(
+        "MERGE: Need to append from position " << substr_pos
+                                               << " of it2->second" );
+      DEBUG_LOG(
+        "MERGE: it2->second='" << it2->second
+                               << "', substr_pos=" << substr_pos );
 
       if ( substr_pos < it2->second.length() ) {
         std::string append_part = it2->second.substr( substr_pos );
-        DEBUG_LOG("MERGE: Appending '" << append_part << "'");
+        DEBUG_LOG( "MERGE: Appending '" << append_part << "'" );
         merged_data += append_part;
       } else {
-        DEBUG_LOGLN("MERGE: substr_pos >= length, nothing to append");
+        DEBUG_LOGLN( "MERGE: substr_pos >= length, nothing to append" );
       }
     } else {
-      DEBUG_LOGLN("MERGE: it2 is completely contained in it1, no new data to add");
+      DEBUG_LOGLN(
+        "MERGE: it2 is completely contained in it1, no new data to add" );
     }
   } else {
-    DEBUG_LOG("MERGE: Adjacent segments, appending full it2->second='"
-              << it2->second << "'");
+    DEBUG_LOG(
+      "MERGE: Adjacent segments, appending full it2->second='" << it2->second
+                                                               << "'" );
     // 相邻，直接移动连接
     merged_data += std::move( it2->second );
   }
 
-  DEBUG_LOG("MERGE: Final merged_data='" << merged_data << "'");
+  DEBUG_LOG( "MERGE: Final merged_data='" << merged_data << "'" );
 
   uint64_t new_start = start1;
-  DEBUG_LOG("MERGE: New segment will be [" << new_start << "-"
-            << ( new_start + merged_data.size() - 1 ) << "]");
+  DEBUG_LOG(
+    "MERGE: New segment will be ["
+    << new_start << "-" << ( new_start + merged_data.size() - 1 ) << "]" );
 
   // 删除原区间（注意：删除后 it1, it2 失效）
-  DEBUG_LOGLN("MERGE: Erasing original segments");
+  DEBUG_LOGLN( "MERGE: Erasing original segments" );
   this->reassembler.erase( it1 );
   this->reassembler.erase( it2 );
 
   // 移动插入合并后的数据
   auto [result_it, inserted]
     = this->reassembler.emplace( new_start, std::move( merged_data ) );
-  DEBUG_LOGLN("MERGE: Inserted new segment, success=" << inserted);
-  DEBUG_LOG("MERGE: Result segment=[" << result_it->first << "-"
-            << ( result_it->first + result_it->second.size() - 1 ) << "] data='"
-            << result_it->second << "'");
-  DEBUG_LOGLN("=== MERGE END ===");
+  DEBUG_LOGLN( "MERGE: Inserted new segment, success=" << inserted );
+  DEBUG_LOG(
+    "MERGE: Result segment=["
+    << result_it->first << "-"
+    << ( result_it->first + result_it->second.size() - 1 ) << "] data='"
+    << result_it->second << "'" );
+  DEBUG_LOGLN( "=== MERGE END ===" );
 
   return result_it;
 }
@@ -135,9 +149,9 @@ Reassembler::insert(
   uint64_t first_index,
   string data,
   bool is_last_substring ) {
-  DEBUG_LOGLN("INSERT START!");
-  DEBUG_LOGLN("INIT STR:" << data);
-  
+  DEBUG_LOGLN( "INSERT START!" );
+  DEBUG_LOGLN( "INIT STR:" << data );
+
   // 检查是不是最后一个包
   if ( is_last_substring ) {
     this->write_tail_ = first_index + data.length();
@@ -150,13 +164,14 @@ Reassembler::insert(
   }
   first_index = adjusted_index;
   data = std::move( adjusted_data );
-  
-  DEBUG_LOGLN("DATA AFTER CHECKING:" << data);
-  
+
+  DEBUG_LOGLN( "DATA AFTER CHECKING:" << data );
+
   auto prev = this->reassembler.end(), curr = prev;
   merge_pre( first_index, data, prev, curr );
-  DEBUG_LOGLN("INSERT: L=" << curr->first << " LEN= " << curr->second.length());
-  
+  DEBUG_LOGLN(
+    "INSERT: L=" << curr->first << " LEN= " << curr->second.length() );
+
   // 步骤2：删除被当前节点覆盖的后续节点
   auto cur1 = curr;
   ++cur1;
@@ -168,7 +183,8 @@ Reassembler::insert(
           && cur1->first + cur1->second.length() - 1
                <= curr_end ) { // 如果后续节点被覆盖
     auto to_erase = cur1;
-    DEBUG_LOGLN("ERASE: L" << cur1->first << " LEN " << cur1->second.length());
+    DEBUG_LOGLN(
+      "ERASE: L" << cur1->first << " LEN " << cur1->second.length() );
 
     ++cur1;
     this->reassembler.erase( to_erase ); // 删除被覆盖的节点
@@ -181,11 +197,11 @@ Reassembler::insert(
       curr = merged_result;
     }
   }
-  DEBUG_LOGLN("INSERT(MERGED): L=" << curr->first
-       << " LEN= " << curr->second.length());
-  DEBUG_LOGLN("CURRENT STR: " << curr->second);
+  DEBUG_LOGLN(
+    "INSERT(MERGED): L=" << curr->first << " LEN= " << curr->second.length() );
+  DEBUG_LOGLN( "CURRENT STR: " << curr->second );
   if ( curr->first == this->write_head_ ) {
-    DEBUG_LOGLN("WRITE INTO BUFF: LEN=" << curr->second.length());
+    DEBUG_LOGLN( "WRITE INTO BUFF: LEN=" << curr->second.length() );
     this->output_.writer().push( curr->second );
     this->write_head_ += curr->second.length();
     this->reassembler.erase( curr ); // 删除 curr 指向的元素
@@ -195,7 +211,7 @@ Reassembler::insert(
     && this->write_head_ == this->write_tail_ ) {
     this->output_.writer().close();
   }
-  DEBUG_LOGLN("END OF INSERT!");
+  DEBUG_LOGLN( "END OF INSERT!" );
 }
 
 // How many bytes are stored in the Reassembler itself?
@@ -205,7 +221,8 @@ Reassembler::count_bytes_pending() const {
   uint64_t size = 0;
   for ( auto it : this->reassembler ) {
     size += it.second.length();
-    DEBUG_LOGLN("PENDING: L " << it.first << " " << " LEN" << it.second.length());
+    DEBUG_LOGLN(
+      "PENDING: L " << it.first << " " << " LEN" << it.second.length() );
   }
   return size;
 }
@@ -247,7 +264,7 @@ Reassembler::apply_capacity_constraints(
   return { true, mutable_index, mutable_data }; // ✅ 返回成功的 tuple
 }
 
-void 
+void
 Reassembler::merge_pre(
   uint64_t first_index,
   const std::string& data,
@@ -264,7 +281,7 @@ Reassembler::merge_pre(
       = this->reassembler.insert( make_pair( first_index, data ) );
     curr = curr_it;
     if ( this->reassembler[first_index].length() < data.length() ) {
-      DEBUG_LOGLN("DATA1 " << data);
+      DEBUG_LOGLN( "DATA1 " << data );
       this->reassembler[first_index] = move( data );
     }
     return;

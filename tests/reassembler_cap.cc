@@ -6,8 +6,8 @@
 
 using namespace std;
 
-int main()
-{
+int
+main() {
   try {
     {
       ReassemblerTestHarness test { "all within capacity", 2 };
@@ -75,7 +75,8 @@ int main()
     }
 
     {
-      ReassemblerTestHarness test { "insert beyond capacity repeated with different data", 2 };
+      ReassemblerTestHarness test {
+        "insert beyond capacity repeated with different data", 2 };
 
       test.execute( Insert { "b", 1 } );
       test.execute( BytesPushed( 0 ) );
@@ -124,7 +125,8 @@ int main()
 
     // test credit: Tanmay Garg and Agam Mohan Singh Bhatia
     {
-      ReassemblerTestHarness test { "insert last fully beyond capacity + empty string is last", 2 };
+      ReassemblerTestHarness test {
+        "insert last fully beyond capacity + empty string is last", 2 };
 
       test.execute( Insert { "b", 1 } );
       test.execute( BytesPushed( 0 ) );

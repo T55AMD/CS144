@@ -7,8 +7,8 @@
 
 using namespace std;
 
-void get_URL( const string& host, const string& path )
-{
+void
+get_URL( const string& host, const string& path ) {
   // cerr << "Function called: get_URL(" << host << ", " << path << ")\n";
   // cerr << "Warning: get_URL() has not been implemented yet.\n";
   Address addr( host, "http" );
@@ -17,22 +17,22 @@ void get_URL( const string& host, const string& path )
   string GET( "GET " + path + " HTTP/1.1\r\n" );
   string HOST( "Host: " + host + "\r\n" );
   string CONNECT( "Connection: close\r\n" );
-  string REQUEST(GET + HOST + CONNECT+"\r\n\r\n");
-  tcpsock.write( REQUEST);
-  //cerr<<REQUEST<<endl;
+  string REQUEST( GET + HOST + CONNECT + "\r\n\r\n" );
+  tcpsock.write( REQUEST );
+  // cerr<<REQUEST<<endl;
   string str;
   string ans = "";
   do {
     tcpsock.read( str );
-  //  cerr<<str<<endl;
+    //  cerr<<str<<endl;
     ans = ans + str;
   } while ( str != "" );
   cout << ans;
-  cerr<<str<<endl;
+  cerr << str << endl;
 }
 
-int main( int argc, char* argv[] )
-{
+int
+main( int argc, char* argv[] ) {
   try {
     if ( argc <= 0 ) {
       abort(); // For sticklers: don't try to access argv[0] if argc <= 0.
@@ -40,9 +40,9 @@ int main( int argc, char* argv[] )
 
     auto args = span( argv, argc );
 
-    // The program takes two command-line arguments: the hostname and "path" part of the URL.
-    // Print the usage message unless there are these two arguments (plus the program name
-    // itself, so arg count = 3 in total).
+    // The program takes two command-line arguments: the hostname and "path"
+    // part of the URL. Print the usage message unless there are these two
+    // arguments (plus the program name itself, so arg count = 3 in total).
     if ( argc != 3 ) {
       cerr << "Usage: " << args.front() << " HOST PATH\n";
       cerr << "\tExample: " << args.front() << " stanford.edu /class/cs144\n";

@@ -6,9 +6,10 @@
 using namespace std;
 
 void
-stress_test( const size_t input_len,    // NOLINT(bugprone-easily-swappable-parameters)
-             const size_t capacity,     // NOLINT(bugprone-easily-swappable-parameters)
-             const size_t random_seed ) // NOLINT(bugprone-easily-swappable-parameters)
+stress_test(
+  const size_t input_len,    // NOLINT(bugprone-easily-swappable-parameters)
+  const size_t capacity,     // NOLINT(bugprone-easily-swappable-parameters)
+  const size_t random_seed ) // NOLINT(bugprone-easily-swappable-parameters)
 {
   default_random_engine rd { random_seed };
 
@@ -21,8 +22,10 @@ stress_test( const size_t input_len,    // NOLINT(bugprone-easily-swappable-para
     return ret;
   }();
 
-  ByteStreamTestHarness bs { "stress test input=" + to_string( input_len ) + ", capacity=" + to_string( capacity ),
-                             capacity };
+  ByteStreamTestHarness bs {
+    "stress test input=" + to_string( input_len )
+      + ", capacity=" + to_string( capacity ),
+    capacity };
   if ( bs.skipped() ) {
     return;
   }
@@ -30,18 +33,22 @@ stress_test( const size_t input_len,    // NOLINT(bugprone-easily-swappable-para
   size_t expected_bytes_pushed {};
   size_t expected_bytes_popped {};
   size_t expected_available_capacity { capacity };
-  while ( expected_bytes_pushed < data.size() or expected_bytes_popped < data.size() ) {
+  while ( expected_bytes_pushed < data.size()
+          or expected_bytes_popped < data.size() ) {
     bs.execute( BytesPushed { expected_bytes_pushed } );
     bs.execute( BytesPopped { expected_bytes_popped } );
     bs.execute( AvailableCapacity { expected_available_capacity } );
-    bs.execute( BytesBuffered { expected_bytes_pushed - expected_bytes_popped } );
+    bs.execute(
+      BytesBuffered { expected_bytes_pushed - expected_bytes_popped } );
 
     /* write something */
-    uniform_int_distribution<size_t> bytes_to_push_dist { 0, data.size() - expected_bytes_pushed };
+    uniform_int_distribution<size_t> bytes_to_push_dist {
+      0, data.size() - expected_bytes_pushed };
     const size_t amount_to_push = bytes_to_push_dist( rd );
     bs.execute( Push { data.substr( expected_bytes_pushed, amount_to_push ) } );
     expected_bytes_pushed += min( amount_to_push, expected_available_capacity );
-    expected_available_capacity -= min( amount_to_push, expected_available_capacity );
+    expected_available_capacity
+      -= min( amount_to_push, expected_available_capacity );
 
     bs.execute( BytesPushed { expected_bytes_pushed } );
     bs.execute( AvailableCapacity { expected_available_capacity } );
@@ -52,11 +59,13 @@ stress_test( const size_t input_len,    // NOLINT(bugprone-easily-swappable-para
 
     /* read something */
     const size_t peek_size = bs.peek_size();
-    if ( ( expected_bytes_pushed != expected_bytes_popped ) and peek_size == 0 ) {
+    if (
+      ( expected_bytes_pushed != expected_bytes_popped ) and peek_size == 0 ) {
       throw runtime_error( "ByteStream::reader().peek() returned empty view" );
     }
     if ( expected_bytes_popped + peek_size > expected_bytes_pushed ) {
-      throw runtime_error( "ByteStream::reader().peek() returned too-large view" );
+      throw runtime_error(
+        "ByteStream::reader().peek() returned too-large view" );
     }
 
     bs.execute( PeekOnce { data.substr( expected_bytes_popped, peek_size ) } );

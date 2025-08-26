@@ -6,8 +6,8 @@
 
 using namespace std;
 
-int main()
-{
+int
+main() {
   try {
     {
       ReassemblerTestHarness test { "seq 1", 65000 };
@@ -66,7 +66,8 @@ int main()
     {
       ReassemblerTestHarness test { "zero-valued byte in substring", 16 };
 
-      test.execute( Insert { { 0x30, 0x0d, 0x62, 0x00, 0x61, 0x00, 0x00 }, 9 } );
+      test.execute(
+        Insert { { 0x30, 0x0d, 0x62, 0x00, 0x61, 0x00, 0x00 }, 9 } );
       test.execute( BytesPushed( 0 ) );
       test.execute( ReadAll( "" ) );
       test.execute( IsFinished { false } );
@@ -74,11 +75,27 @@ int main()
       test.execute( Insert { { 0x0d, 0x0a, 0x63, 0x61, 0x0a, 0x66 }, 0 } );
       test.execute( BytesPushed( 6 ) );
 
-      test.execute( Insert { { 0x0d, 0x0a, 0x63, 0x61, 0x0a, 0x66, 0x65, 0x20, 0x62, 0x30 }, 0 } );
+      test.execute( Insert {
+        { 0x0d, 0x0a, 0x63, 0x61, 0x0a, 0x66, 0x65, 0x20, 0x62, 0x30 }, 0 } );
       test.execute( BytesPushed( 16 ) );
       test.execute( BytesPending( 0 ) );
       test.execute( ReadAll(
-        { 0x0d, 0x0a, 0x63, 0x61, 0x0a, 0x66, 0x65, 0x20, 0x62, 0x30, 0x0d, 0x62, 0x00, 0x61, 0x00, 0x00 } ) );
+        { 0x0d,
+          0x0a,
+          0x63,
+          0x61,
+          0x0a,
+          0x66,
+          0x65,
+          0x20,
+          0x62,
+          0x30,
+          0x0d,
+          0x62,
+          0x00,
+          0x61,
+          0x00,
+          0x00 } ) );
     }
   } catch ( const exception& e ) {
     cerr << "Exception: " << e.what() << "\n";

@@ -6,13 +6,16 @@
 // The `debug` function can be called from anywhere and tries to print debugging
 // information in the most convenient place.
 
-// If running a test, debug outputs are associated with each test step and printed
-// as part of the "unsuccessful test" output. Otherwise, debug outputs go to stderr.
+// If running a test, debug outputs are associated with each test step and
+// printed as part of the "unsuccessful test" output. Otherwise, debug outputs
+// go to stderr.
 void debug_str( std::string_view message );
 
 template<typename... Args>
-void debug( std::format_string<Args...> fmt [[maybe_unused]], Args&&... args [[maybe_unused]] )
-{
+void
+debug(
+  std::format_string<Args...> fmt [[maybe_unused]],
+  Args&&... args [[maybe_unused]] ) {
 #ifndef NDEBUG
   debug_str( format( fmt, std::forward<Args>( args )... ) );
 #endif

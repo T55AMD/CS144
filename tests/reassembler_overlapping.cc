@@ -6,13 +6,14 @@
 
 using namespace std;
 
-int main()
-{
+int
+main() {
   try {
     {
       // Overlapping assembled (unread) section
       const size_t cap = { 1000 };
-      ReassemblerTestHarness test { "overlapping assembled/unread section", cap };
+      ReassemblerTestHarness test {
+        "overlapping assembled/unread section", cap };
 
       test.execute( Insert { "a", 0 } );
       test.execute( Insert { "ab", 0 } );
@@ -37,7 +38,8 @@ int main()
     {
       // Overlapping unassembled section, resulting in assembly
       const size_t cap = { 1000 };
-      ReassemblerTestHarness test { "overlapping unassembled section to fill hole", cap };
+      ReassemblerTestHarness test {
+        "overlapping unassembled section to fill hole", cap };
 
       test.execute( Insert { "b", 1 } );
       test.execute( ReadAll( "" ) );
@@ -77,7 +79,8 @@ int main()
     {
       // Overlapping multiple unassembled sections
       const size_t cap = { 1000 };
-      ReassemblerTestHarness test { "overlapping multiple unassembled sections", cap };
+      ReassemblerTestHarness test {
+        "overlapping multiple unassembled sections", cap };
 
       test.execute( Insert { "b", 1 } );
       test.execute( Insert { "d", 3 } );
@@ -245,7 +248,8 @@ int main()
 
     {
       // Credit: Eli Wald
-      ReassemblerTestHarness test { "small capacity with overlapping insert", 2 };
+      ReassemblerTestHarness test {
+        "small capacity with overlapping insert", 2 };
       test.execute( Insert { "bc", 1 } );
       test.execute( ReadAll( "" ) );
       test.execute( BytesPushed( 0 ) );
@@ -260,7 +264,8 @@ int main()
     {
       // Credit: Chenhao Li
       const size_t cap = { 1000 };
-      ReassemblerTestHarness test { "overlapping multiple unassembled sections 2", cap };
+      ReassemblerTestHarness test {
+        "overlapping multiple unassembled sections 2", cap };
 
       test.execute( Insert { "bcd", 1 } );
       test.execute( Insert { "cde", 2 } );
@@ -276,7 +281,8 @@ int main()
 
     {
       // Credit: Tanmay Garg
-      ReassemblerTestHarness test { "overlapping multiple unassembled sections 3", 30 };
+      ReassemblerTestHarness test {
+        "overlapping multiple unassembled sections 3", 30 };
 
       test.execute( Insert { "hello", 15 } );
       test.execute( Insert { "world!", 21 } );

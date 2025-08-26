@@ -6,19 +6,21 @@
 #include <vector>
 
 // A reference-counted handle to a file descriptor
-class FileDescriptor
-{
+class FileDescriptor {
   // FDWrapper: A handle on a kernel file descriptor.
   // FileDescriptor objects contain a std::shared_ptr to a FDWrapper.
-  class FDWrapper
-  {
+  class FDWrapper {
   public:
-    int fd_;                    // The file descriptor number returned by the kernel
-    bool eof_ = false;          // Flag indicating whether FDWrapper::fd_ is at EOF
-    bool closed_ = false;       // Flag indicating whether FDWrapper::fd_ has been closed
-    bool non_blocking_ = false; // Flag indicating whether FDWrapper::fd_ is non-blocking
-    unsigned read_count_ = 0;   // The number of times FDWrapper::fd_ has been read
-    unsigned write_count_ = 0;  // The numberof times FDWrapper::fd_ has been written
+    int fd_;           // The file descriptor number returned by the kernel
+    bool eof_ = false; // Flag indicating whether FDWrapper::fd_ is at EOF
+    bool closed_
+      = false; // Flag indicating whether FDWrapper::fd_ has been closed
+    bool non_blocking_
+      = false; // Flag indicating whether FDWrapper::fd_ is non-blocking
+    unsigned read_count_
+      = 0; // The number of times FDWrapper::fd_ has been read
+    unsigned write_count_
+      = 0; // The numberof times FDWrapper::fd_ has been written
 
     // Construct from a file descriptor number returned by the kernel
     explicit FDWrapper( int fd );
@@ -40,7 +42,8 @@ class FileDescriptor
   // A reference-counted handle to a shared FDWrapper
   std::shared_ptr<FDWrapper> internal_fd_;
 
-  // private constructor used to duplicate the FileDescriptor (increase the reference count)
+  // private constructor used to duplicate the FileDescriptor (increase the
+  // reference count)
   explicit FileDescriptor( std::shared_ptr<FDWrapper> other_shared_ptr );
 
 protected:
@@ -48,8 +51,10 @@ protected:
   static constexpr size_t kReadBufferSize = 16384;
 
   void set_eof() { internal_fd_->eof_ = true; }
-  void register_read() { ++internal_fd_->read_count_; }   // increment read count
-  void register_write() { ++internal_fd_->write_count_; } // increment write count
+  void register_read() { ++internal_fd_->read_count_; } // increment read count
+  void register_write() {
+    ++internal_fd_->write_count_;
+  } // increment write count
 
   template<typename T>
   T CheckSystemCall( std::string_view s_attempt, T return_value ) const;
@@ -58,7 +63,8 @@ public:
   // Construct from a file descriptor number returned by the kernel
   explicit FileDescriptor( int fd );
 
-  // Free the std::shared_ptr; the FDWrapper destructor calls close() when the refcount goes to zero.
+  // Free the std::shared_ptr; the FDWrapper destructor calls close() when the
+  // refcount goes to zero.
   ~FileDescriptor() = default;
 
   // Read into `buffer`
@@ -84,16 +90,27 @@ public:
   off_t size() const;
 
   // FDWrapper accessors
-  int fd_num() const { return internal_fd_->fd_; }                        // underlying descriptor number
-  bool eof() const { return internal_fd_->eof_; }                         // EOF flag state
-  bool closed() const { return internal_fd_->closed_; }                   // closed flag state
-  unsigned int read_count() const { return internal_fd_->read_count_; }   // number of reads
-  unsigned int write_count() const { return internal_fd_->write_count_; } // number of writes
+  int fd_num() const {
+    return internal_fd_->fd_;
+  } // underlying descriptor number
+  bool eof() const { return internal_fd_->eof_; }       // EOF flag state
+  bool closed() const { return internal_fd_->closed_; } // closed flag state
+  unsigned int read_count() const {
+    return internal_fd_->read_count_;
+  } // number of reads
+  unsigned int write_count() const {
+    return internal_fd_->write_count_;
+  } // number of writes
 
   // Copy/move constructor/assignment operators
-  // FileDescriptor can be moved, but cannot be copied implicitly (see duplicate())
-  FileDescriptor( const FileDescriptor& other ) = delete;            // copy construction is forbidden
-  FileDescriptor& operator=( const FileDescriptor& other ) = delete; // copy assignment is forbidden
-  FileDescriptor( FileDescriptor&& other ) = default;                // move construction is allowed
-  FileDescriptor& operator=( FileDescriptor&& other ) = default;     // move assignment is allowed
+  // FileDescriptor can be moved, but cannot be copied implicitly (see
+  // duplicate())
+  FileDescriptor( const FileDescriptor& other )
+    = delete; // copy construction is forbidden
+  FileDescriptor& operator=( const FileDescriptor& other )
+    = delete; // copy assignment is forbidden
+  FileDescriptor( FileDescriptor&& other )
+    = default; // move construction is allowed
+  FileDescriptor& operator=( FileDescriptor&& other )
+    = default; // move assignment is allowed
 };

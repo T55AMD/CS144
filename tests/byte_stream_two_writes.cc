@@ -5,8 +5,8 @@
 
 using namespace std;
 
-int main()
-{
+int
+main() {
   try {
     {
       ByteStreamTestHarness test { "write-write-end-pop-pop", 15 };
